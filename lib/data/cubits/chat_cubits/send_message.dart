@@ -1,0 +1,102 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+
+import 'package:dio/dio.dart';
+import 'package:smatbnb/data/repositories/chat_repository.dart';
+import 'package:smatbnb/modules/chat_new/model.dart';
+import 'package:smatbnb/modules/chat_optimisation/registerar.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http_parser/http_parser.dart';
+
+class SendMessageState {}
+
+class SendMessageInitial extends SendMessageState {}
+
+class SendMessageInProgress extends SendMessageState {}
+
+class SendMessageSuccess extends SendMessageState {
+  final int messageId;
+  SendMessageSuccess({
+    required this.messageId,
+  });
+}
+
+class SendMessageFailed extends SendMessageState {
+  final dynamic error;
+  SendMessageFailed(
+    this.error,
+  );
+}
+
+class SendMessageCubit extends Cubit<SendMessageState> {
+  SendMessageCubit() : super(SendMessageInitial());
+  final ChatRepository _chatRepostiory = ChatRepository();
+  Future<void> send({
+    required String senderId,
+    required String recieverId,
+    required String message,
+    required String proeprtyId,
+    String? audio,
+    attachment,
+  }) async {
+    try {
+      emit(SendMessageInProgress());
+      MultipartFile? audioFile;
+      MultipartFile? attachmentFile;
+      final setMediaType = MediaType('audio', 'm4a');
+      if (audio != null) {
+        audioFile =
+            await MultipartFile.fromFile(audio, contentType: setMediaType);
+      }
+      if (attachment != null) {
+        attachmentFile =
+            await MultipartFile.fromFile(attachment?.toString() ?? '');
+      }
+
+      ///If use is not uploading any text so we will upload [File].
+      var message0 = message;
+      if (attachment != null && message == '') {
+        message0 = '';
+      }
+
+      // Optimistic local echo for plain text messages
+      if (message0.trim().isNotEmpty) {
+        final userMsg = ChatMessage(
+          id: DateTime.now().toIso8601String(),
+          message: message0,
+          senderId: senderId,
+          receiverId: recieverId,
+          propertyId: proeprtyId,
+          chatMessageType: 'text',
+          date: DateTime.now().toIso8601String(),
+          isSentByMe: true,
+          isSentNow: true,
+        );
+        ChatMessageHandler.handle();
+        ChatMessageHandler.add(userMsg);
+        ChatMessageHandler.refreshMessages();
+      }
+
+      final result = await _chatRepostiory.sendMessage(
+        senderId: senderId,
+        recieverId: recieverId,
+        message: message0,
+        proeprtyId: proeprtyId,
+        attachment: attachmentFile,
+        audio: audioFile,
+      );
+
+      emit(SendMessageSuccess(messageId: int.parse(result['id'].toString())));
+    } catch (e) {
+      emit(SendMessageFailed(e.toString()));
+    }
+  }
+
+//This will check if given file like audio recording or attachment is local or it is coming from remote server
+  bool isRemoteFile(file) {
+    if (file is String) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+}

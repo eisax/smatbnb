@@ -1,0 +1,17 @@
+import 'package:smatbnb/data/model/outdoor_facility.dart';
+import 'package:smatbnb/utils/api.dart';
+
+class OutdoorFacilityRepository {
+  Future<List<OutdoorFacility>> fetchOutdoorFacilityList() async {
+    final result = await Api.get(
+      url: Api.getOutdoorFacilites,
+      queryParameters: {},
+    );
+
+    final outdoorFacilities = (result['data'] as List).map((element) {
+      return OutdoorFacility.fromJson(element as Map<String, dynamic>? ?? {});
+    }).toList();
+
+    return List.from(outdoorFacilities);
+  }
+}
