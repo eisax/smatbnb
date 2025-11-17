@@ -5,7 +5,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 class AppSettings {
   static const String applicationName = 'smatbnb';
   static const String androidPackageName = 'com.ozzene.felistas';
-  static const String hostUrl = 'https://561a7786fa88.ngrok-free.app/';
+  static const String hostUrl = 'https://31198002968c.ngrok-free.app/';
   static const int apiDataLoadLimit = 10;
   static const int maxCategoryShowLengthInHomeScreen = 5;
   static final String baseUrl =
@@ -15,7 +15,7 @@ class AppSettings {
 
   static const DeepLinkType deepLinkingType = DeepLinkType.native;
   static String? priceFormat = 'en';
-  static const String shareNavigationWebUrl = 'https://561a7786fa88.ngrok-free.app';
+  static const String shareNavigationWebUrl = 'https://31198002968c.ngrok-free.app';
   static const MapType googleMapType = MapType.normal;
 
   static const int otpResendSecond = 120;
