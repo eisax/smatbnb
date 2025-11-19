@@ -1,14 +1,6 @@
-import 'package:smatbnb/utils/payment/gatways/flutterwave_pay.dart';
-import 'package:smatbnb/utils/payment/gatways/paypal_pay.dart';
-import 'package:smatbnb/utils/payment/gatways/paystack_pay.dart';
-import 'package:smatbnb/utils/payment/gatways/razorpay_pay.dart';
-import 'package:smatbnb/utils/payment/gatways/stripe_pay.dart';
+import 'package:smatbnb/utils/payment/gatways/ecocash_pay.dart';
 import 'package:smatbnb/utils/payment/lib/gatway.dart';
 
 List<Gatway> gatways = [
-  Gatway(key: 'stripe', instance: Stripe()),
-  Gatway(key: 'paypal', instance: Paypal()),
-  Gatway(key: 'paystack', instance: Paystack()),
-  Gatway(key: 'razorpay', instance: RazorpayPay()),
-  Gatway(key: 'flutterwave', instance: Flutterwave()),
+  Gatway(key: 'ecocash', instance: EcocashPay()),
 ];
