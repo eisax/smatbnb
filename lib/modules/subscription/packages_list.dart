@@ -62,16 +62,9 @@ class SubscriptionPackageListScreenState
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
   String? _selectedPaymentMethod;
-  bool? isBankTransferActive;
-  bool? isOnlinePaymentActive;
-  // Bank transfer related state variables have been moved to bank_transfer.dart
 
   @override
   void initState() {
-    final state = context.read<GetApiKeysCubit>().state as GetApiKeysSuccess;
-    isBankTransferActive = widget.isBankTransferEnabled;
-    isOnlinePaymentActive = state.enabledPaymentGatway.isNotEmpty &&
-        state.enabledPaymentGatway != '';
     _selectedPaymentMethod = 'online';
     // Initialize tab controller with 2 tabs
     _tabController = TabController(length: 2, vsync: this);
@@ -441,32 +434,13 @@ class SubscriptionPackageListScreenState
       return;
     }
 
-    if ((isBankTransferActive ?? false) && (isOnlinePaymentActive ?? false)) {
-      await showModalBottomSheet<dynamic>(
-        context: context,
-        isScrollControlled: true,
-        elevation: 10,
-        backgroundColor: context.color.secondaryColor,
-        builder: (context) => buildPaymentMethodsBottomSheet(
-          subscriptionPackage: subscriptionPackage,
-        ),
-      );
-    } else if (!(isBankTransferActive ?? true) &&
-        (isOnlinePaymentActive ?? false)) {
-      await onOnlineSubscribe(subscriptionPackage);
-    } else if ((isBankTransferActive ?? false) &&
-        !(isOnlinePaymentActive ?? true)) {
-      await onBankTransferSubscribe(subscriptionPackage);
-    }
+    // Ecocash is the only supported payment method now
+    await onOnlineSubscribe(subscriptionPackage);
   }
 
   Widget buildPaymentMethodsBottomSheet({
     required SubscriptionPackageModel subscriptionPackage,
   }) {
-    final state = context.read<GetApiKeysCubit>().state as GetApiKeysSuccess;
-    final enabledPaymentGatway = state.enabledPaymentGatway;
-    final icon = _getPaymentGatewayIcon(enabledPaymentGatway);
-
     return Container(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -509,18 +483,8 @@ class SubscriptionPackageListScreenState
                 const SizedBox(height: 16),
                 _buildPaymentOptionForBottomSheet(
                   value: 'online',
-                  title:
-                      enabledPaymentGatway.translate(context).firstUpperCase(),
-                  icon: icon,
-
-                  setSheetState: setSheetState, // Pass the local setState
-                ),
-                const SizedBox(height: 12),
-                _buildPaymentOptionForBottomSheet(
-                  value: 'bank_transfer',
-                  title: 'bankTransfer'.translate(context),
-                  icon: AppIcons.bankTransfer,
-                  iconColor: context.color.textColorDark,
+                  title: 'Ecocash',
+                  icon: AppIcons.paystack,
                   setSheetState: setSheetState, // Pass the local setState
                 ),
                 const SizedBox(height: 18),
@@ -529,13 +493,8 @@ class SubscriptionPackageListScreenState
                   radius: 12,
                   buttonTitle: 'continue'.translate(context),
                   onPressed: () async {
-                    if (_selectedPaymentMethod == 'online') {
-                      Navigator.pop(context);
-                      await onOnlineSubscribe(subscriptionPackage);
-                    } else {
-                      Navigator.pop(context);
-                      await onBankTransferSubscribe(subscriptionPackage);
-                    }
+                    Navigator.pop(context);
+                    await onOnlineSubscribe(subscriptionPackage);
                   },
                 ),
               ],
@@ -544,21 +503,6 @@ class SubscriptionPackageListScreenState
         },
       ),
     );
-  }
-
-  // Helper method to determine payment gateway icon
-  String _getPaymentGatewayIcon(String enabledPaymentGatway) {
-    if (enabledPaymentGatway == 'flutterwave') {
-      return AppIcons.flutterwave;
-    } else if (enabledPaymentGatway == 'paystack') {
-      return AppIcons.paystack;
-    } else if (enabledPaymentGatway == 'razorpay') {
-      return AppIcons.razorpay;
-    } else if (enabledPaymentGatway == 'paypal') {
-      return AppIcons.paypal;
-    } else {
-      return AppIcons.stripe;
-    }
   }
 
   // PAYMENT METHODS
@@ -607,26 +551,13 @@ class SubscriptionPackageListScreenState
     // Handle other payment gateways
     if (isPaymentGatewayOpen == false) {
       final paymentService = PaymentService()
-        ..targetGatwayKey = AppSettings.enabledPaymentGatway
+        ..targetGatwayKey = 'ecocash'
         ..attachedGatways(gatways)
         ..setContext(context)
         ..setPackage(subscriptionPackage);
       await paymentService.pay();
     }
   }
-
-  // Method to handle bank transfer subscriptions
-  Future<void> onBankTransferSubscribe(
-    SubscriptionPackageModel subscriptionPackage,
-  ) async {
-    log('######## onBankTransferSubscribe');
-    await BankTransfer.show(
-      context: context,
-      subscriptionPackage: subscriptionPackage,
-    );
-  }
-
-  // Bank transfer UI components have been moved to bank_transfer.dart
 
   // PAYMENT METHOD SELECTION UI
 

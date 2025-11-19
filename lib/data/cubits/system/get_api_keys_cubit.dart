@@ -19,42 +19,27 @@ class GetApiKeysCubit extends Cubit<GetApiKeysState> {
 
       final data = result['data'] as List;
       final bankTransferStatus = _getDataFromKey(data, 'bank_transfer_status');
-      final flutterwaveStatus = _getDataFromKey(data, 'flutterwave_status');
-      final razorpayKey = _getDataFromKey(data, 'razor_key');
-      final razorPaySecret = _getDataFromKey(data, 'razor_secret');
-      final paystackPublicKey = _getDataFromKey(data, 'paystack_public_key');
-      final paystackSecretKey = _getDataFromKey(data, 'paystack_secret_key');
-      final paystackCurrency = _getDataFromKey(data, 'paystack_currency');
-      final stripeCurrency = _getDataFromKey(data, 'stripe_currency');
-      final stripePublishableKey =
-          _getDataFromKey(data, 'stripe_publishable_key');
-      final stripeSecretKey = _getDataFromKey(data, 'stripe_secret_key');
+      final ecocashStatus = _getDataFromKey(data, 'ecocash_status');
+
+      // Ecocash is the only supported online payment method now
       var enabledGatway = '';
-      if (_getDataFromKey(data, 'paypal_gateway') == '1') {
-        enabledGatway = 'paypal';
-      } else if (_getDataFromKey(data, 'razorpay_gateway') == '1') {
-        enabledGatway = 'razorpay';
-      } else if (_getDataFromKey(data, 'paystack_gateway') == '1') {
-        enabledGatway = 'paystack';
-      } else if (_getDataFromKey(data, 'stripe_gateway') == '1') {
-        enabledGatway = 'stripe';
-      } else if (flutterwaveStatus == '1') {
-        enabledGatway = 'flutterwave';
+      if (ecocashStatus?.toString() == '1') {
+        enabledGatway = 'ecocash';
       }
 
       emit(
         GetApiKeysSuccess(
           bankTransferStatus: bankTransferStatus?.toString() ?? '',
-          razorPayKey: razorpayKey?.toString() ?? '',
+          razorPayKey: '',
           enabledPaymentGatway: enabledGatway,
-          razorPaySecret: razorPaySecret?.toString() ?? '',
-          paystackPublicKey: paystackPublicKey?.toString() ?? '',
-          paystackCurrency: paystackCurrency?.toString() ?? '',
-          paystackSecret: paystackSecretKey?.toString() ?? '',
-          stripeCurrency: stripeCurrency?.toString() ?? '',
-          stripePublishableKey: stripePublishableKey?.toString() ?? '',
-          stripeSecretKey: stripeSecretKey?.toString() ?? '',
-          flutterwaveStatus: flutterwaveStatus?.toString() ?? '',
+          razorPaySecret: '',
+          paystackPublicKey: '',
+          paystackCurrency: '',
+          paystackSecret: '',
+          stripeCurrency: '',
+          stripePublishableKey: '',
+          stripeSecretKey: '',
+          flutterwaveStatus: '',
         ),
       );
     } catch (e) {
@@ -67,16 +52,8 @@ class GetApiKeysCubit extends Cubit<GetApiKeysState> {
     if (state is GetApiKeysSuccess) {
       final st = state as GetApiKeysSuccess;
 
-      AppSettings.paystackKey = st.paystackPublicKey;
-      AppSettings.razorpayKey = st.razorPayKey;
+      // Only Ecocash is used as online payment gateway
       AppSettings.enabledPaymentGatway = st.enabledPaymentGatway;
-      AppSettings.paystackCurrency = st.paystackCurrency;
-      AppSettings.stripeCurrency = st.stripeCurrency;
-      AppSettings.stripePublishableKey = st.stripePublishableKey;
-      AppSettings.stripeSecrateKey = RSAEncryption().decrypt(
-        privateKey: Constant.keysDecryptionPasswordRSA,
-        encryptedData: st.stripeSecretKey,
-      );
     }
     if (state is GetApiKeysFail) {
       log((state as GetApiKeysFail).error.toString(), name: 'API KEY FAIL');

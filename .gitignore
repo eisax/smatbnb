@@ -142,7 +142,6 @@ Temporary Items
 *.icloud
 
 ### VisualStudioCode ###
-.vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
@@ -154,7 +153,6 @@ Temporary Items
 
 # Built Visual Studio Code Extensions
 *.vsix
-.env
 
 ### VisualStudioCode Patch ###
 # Ignore all local history of files
@@ -504,3 +502,5 @@ fabric.properties
 .idea/**/azureSettings.xml
 
 # End of https://www.toptal.com/developers/gitignore/api/intellij
+config.bat
+node_modules
