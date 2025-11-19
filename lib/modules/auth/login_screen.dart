@@ -273,7 +273,15 @@ class LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildScrollableContent() {
-    return buildLoginFields(context);
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: Constant.scrollPhysics,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
+        child: buildLoginFields(context),
+      ),
+    );
   }
 
   AppBar _buildAppBar() {

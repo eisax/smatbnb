@@ -21,7 +21,6 @@ import 'package:smatbnb/data/cubits/property/fetch_my_promoted_propertys_cubit.d
 import 'package:smatbnb/data/cubits/property/fetch_premium_properties_cubit.dart';
 import 'package:smatbnb/data/cubits/property/fetch_similar_properties_cubit.dart';
 import 'package:smatbnb/data/cubits/property/home_infinityscroll_cubit.dart';
-import 'package:smatbnb/data/cubits/subscription/flutterwave_cubit.dart';
 import 'package:smatbnb/exports/main_export.dart';
 import 'package:nested/nested.dart';
 
@@ -35,7 +34,6 @@ class RegisterCubits {
       BlocProvider(create: (context) => ChangeProjectStatusCubit()),
       BlocProvider(create: (context) => ChangePropertyStatusCubit()),
       BlocProvider(create: (context) => FetchFacilitiesCubit()),
-      BlocProvider(create: (context) => FlutterwaveCubit()),
       BlocProvider(create: (context) => CreateAdvertisementCubit()),
       BlocProvider(
         create: (context) => MortgageCalculatorCubit(),

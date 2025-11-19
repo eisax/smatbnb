@@ -108,11 +108,16 @@ class _EmailRegistrationFormState extends State<EmailRegistrationForm> {
         body: SafeArea(
           child: GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SingleChildScrollView(
+              physics: Constant.scrollPhysics,
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,7 +144,9 @@ class _EmailRegistrationFormState extends State<EmailRegistrationForm> {
                             const SizedBox(height: 8),
                             CustomText(
                               UiUtils.translate(
-                                  context, 'createYourAccount'),
+                                context,
+                                'createYourAccount',
+                              ),
                               fontWeight: FontWeight.w400,
                               fontSize: context.font.large,
                               color: context.color.textColorDark,
@@ -148,10 +155,7 @@ class _EmailRegistrationFormState extends State<EmailRegistrationForm> {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      SingleChildScrollView(
-                        physics: Constant.scrollPhysics,
-                        child: buildEmailRegistrationForm(context),
-                      ),
+                      buildEmailRegistrationForm(context),
                     ],
                   ),
                 ),
